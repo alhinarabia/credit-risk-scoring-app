@@ -8,7 +8,7 @@ services:
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.18   # set to the Python version printed by the notebook's last cell
+        value: 3.13.18   # set to the Python version printed by the notebook's last cell
       - key: RISK_LOW_MAX
         value: "0.30"
       - key: RISK_MEDIUM_MAX
