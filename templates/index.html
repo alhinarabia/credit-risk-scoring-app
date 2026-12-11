@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian Credit Intelligence · Loan Default Risk Assessment</title>
+  <meta name="description" content="AI-powered credit risk scoring for lenders. Estimate the probability of loan default in seconds.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b2545"/><path d="M8 22V12l8-5 8 5v10" fill="none" stroke="#c9a24b" stroke-width="2"/><path d="M12 22v-6h8v6" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      <span>Meridian <em>Credit Intelligence</em></span>
+    </a>
+    <nav>
+      <a href="#assess">Assessment</a>
+      <a href="#how">How it works</a>
+      <a href="#trust">Governance</a>
+      <a class="btn btn-gold btn-sm" href="#assess">Run assessment</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Credit Risk Analytics Platform</span>
+        <h1>Smarter lending decisions,<br>backed by machine learning.</h1>
+        <p class="lead">Estimate an applicant's probability of default in seconds. Built on a gradient-boosted model trained on more than 300,000 real loan applications, with transparent affordability metrics for every decision.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#assess">Start an assessment</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <ul class="stats">
+          <li><strong>300K+</strong><span>Applications used for training</span></li>
+          <li><strong>120+</strong><span>Risk signals evaluated</span></li>
+          <li><strong>&lt; 1s</strong><span>Time to decision insight</span></li>
+        </ul>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="hc-head"><span>Sample applicant</span><span class="pill pill-ok">Low risk</span></div>
+        <div class="hc-score">82<small>/100</small></div>
+        <div class="bar"><i style="width:82%"></i></div>
+        <dl>
+          <div><dt>Loan-to-income</dt><dd>2.1×</dd></div>
+          <div><dt>Payment-to-income</dt><dd>14%</dd></div>
+          <div><dt>Recommendation</dt><dd>Approve</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="assess" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow dark">Applicant assessment</span>
+        <h2>Enter applicant details</h2>
+        <p>Complete the form below. Fields marked optional improve accuracy when available.</p>
+      </div>
+
+      {% if not model_ready %}
+      <div class="alert alert-warn">The scoring model is not loaded on this server yet. Add <code>model/home_credit_xgb_pipeline.joblib</code> and redeploy. See <code>/health</code> for details.</div>
+      {% endif %}
+
+      <div class="workspace">
+        <form id="form" class="panel" novalidate>
+
+          <fieldset>
+            <legend><span class="step">1</span> Loan request</legend>
+            <div class="grid">
+              <label>Contract type
+                <select name="contract_type" required>{% for o in options.contract_type %}<option>{{ o }}</option>{% endfor %}</select>
+              </label>
+              <label>Loan amount
+                <div class="affix"><span>$</span><input type="number" name="credit" min="1" step="any" placeholder="500000" required></div>
+              </label>
+              <label>Annual repayment (annuity)
+                <div class="affix"><span>$</span><input type="number" name="annuity" min="1" step="any" placeholder="25000" required></div>
+              </label>
+              <label>Price of goods financed <em>optional</em>
+                <div class="affix"><span>$</span><input type="number" name="goods" min="1" step="any" placeholder="Defaults to loan amount"></div>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="step">2</span> Applicant profile</legend>
+            <div class="grid">
+              <label>Age (years)
+                <input type="number" name="age" min="18" max="80" placeholder="35" required>
+              </label>
+              <label>Annual income
+                <div class="affix"><span>$</span><input type="number" name="income" min="1" step="any" placeholder="120000" required></div>
+              </label>
+              <label>Income type
+                <select name="income_type">{% for o in options.income_type %}<option>{{ o }}</option>{% endfor %}</select>
+              </label>
+              <label>Years in current employment
+                <input type="number" name="years_employed" min="0" max="60" step="0.5" placeholder="5" value="0" required>
+              </label>
+              <label>Education
+                <select name="education">{% for o in options.education %}<option>{{ o }}</option>{% endfor %}</select>
+              </label>
+              <label>Family status
+                <select name="family_status">{% for o in options.family_status %}<option>{{ o }}</option>{% endfor %}</select>
+              </label>
+              <label>Housing
+                <select name="housing">{% for o in options.housing %}<option>{{ o }}</option>{% endfor %}</select>
+              </label>
+              <label>Number of children
+                <input type="number" name="children" min="0" max="15" value="0" required>
+              </label>
+              <div class="checks">
+                <label class="check"><input type="checkbox" name="own_car" value="Y"> Owns a car</label>
+                <label class="check"><input type="checkbox" name="own_realty" value="Y"> Owns real estate</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="step">3</span> External credit scores <em>optional</em></legend>
+            <p class="hint">Normalised bureau/agency scores between 0 (high risk) and 1 (low risk). These are the strongest predictors in the model.</p>
+            <div class="grid three">
+              <label>Score 1 <input type="number" name="ext1" min="0" max="1" step="0.001" placeholder="0.55"></label>
+              <label>Score 2 <input type="number" name="ext2" min="0" max="1" step="0.001" placeholder="0.60"></label>
+              <label>Score 3 <input type="number" name="ext3" min="0" max="1" step="0.001" placeholder="0.50"></label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-navy" id="submit">Assess default risk</button>
+            <button type="reset" class="btn btn-link" id="reset">Clear form</button>
+          </div>
+          <div id="error" class="alert alert-err" role="alert" hidden></div>
+        </form>
+
+        <aside class="panel result" id="result" aria-live="polite">
+          <div class="placeholder" id="placeholder">
+            <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#9aa8bd" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            <h3>Results will appear here</h3>
+            <p>Submit an application to see the default probability, risk band and affordability metrics.</p>
+          </div>
+
+          <div id="output" hidden>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 200 120" class="gauge">
+                <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e6ebf2" stroke-width="16" stroke-linecap="round"/>
+                <path id="arc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#1b998b" stroke-width="16" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+              </svg>
+              <div class="gauge-text"><strong id="prob">–</strong><span>Probability of default</span></div>
+            </div>
+            <div class="verdict">
+              <span id="badge" class="pill">–</span>
+              <p id="reco">–</p>
+            </div>
+            <div class="score-row"><span>Credit health score</span><strong id="score">–</strong></div>
+            <h4>Affordability metrics</h4>
+            <dl class="metrics">
+              <div><dt>Loan-to-income</dt><dd id="m1">–</dd></div>
+              <div><dt>Annual payment-to-income</dt><dd id="m2">–</dd></div>
+              <div><dt>Loan-to-goods value</dt><dd id="m3">–</dd></div>
+              <div><dt>Implied term</dt><dd id="m4">–</dd></div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="section alt">
+    <div class="container">
+      <div class="section-head center">
+        <span class="eyebrow dark">Methodology</span>
+        <h2>How the assessment works</h2>
+      </div>
+      <div class="cards">
+        <article><span class="num">01</span><h3>Data enrichment</h3><p>Applicant details are combined with engineered ratios such as credit-to-annuity and credit-to-goods, plus credit-bureau history where available.</p></article>
+        <article><span class="num">02</span><h3>Robust preprocessing</h3><p>Missing values are imputed, numeric features scaled and categories encoded, using the same pipeline learned during training.</p></article>
+        <article><span class="num">03</span><h3>XGBoost scoring</h3><p>A tuned gradient-boosted model, trained with class-imbalance handling and stratified cross-validation, outputs a default probability.</p></article>
+        <article><span class="num">04</span><h3>Actionable decision</h3><p>The probability is translated into a risk band and recommendation, alongside transparent affordability metrics for your credit team.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="trust" class="section">
+    <div class="container trust">
+      <div>
+        <span class="eyebrow dark">Governance &amp; compliance</span>
+        <h2>Built for responsible lending</h2>
+        <p>This tool is designed to <strong>support</strong>, not replace, human credit decisions. Risk thresholds are configurable to match your credit policy, and no applicant data is stored by this application.</p>
+      </div>
+      <ul class="ticks">
+        <li>No personal data stored or logged</li>
+        <li>Configurable risk-band thresholds</li>
+        <li>Transparent affordability indicators</li>
+        <li>Human-in-the-loop recommendations</li>
+        <li>Validated on held-out data (ROC-AUC)</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container foot">
+    <div><strong>Meridian Credit Intelligence</strong><br><small>Demonstration platform &middot; model trained on the public Home Credit Default Risk dataset.</small></div>
+    <small class="disclaimer">Outputs are statistical estimates for decision support only and do not constitute a credit decision or financial advice. Lenders must apply their own policies and comply with applicable fair-lending regulations.</small>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
